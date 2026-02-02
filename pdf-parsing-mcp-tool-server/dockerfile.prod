@@ -1,0 +1,23 @@
+FROM python:3.12-slim
+
+# Set environment variables to avoid Python writing .pyc files and buffering stdout/stderr
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Set teh work directory
+WORKDIR /tool
+
+# Install uv (dependency manager)
+RUN pip install --no-cache-dir uv
+
+# Copy project files for dependency resolution
+COPY pyproject.toml uv.lock /tool/
+
+# Install dependencies using uv (creates .venv)
+RUN uv sync --frozen --no-group develop
+
+# Copy source code
+COPY tool /tool/tool
+
+# Run using uvicorn from uv
+CMD ["/bin/sh", "-c", "uv run --with mcp ./tool/server.py"]
